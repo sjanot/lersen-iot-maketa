@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lersen IoT — Návrh webové aplikace</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e293b;
+            --accent: #3b82f6;
+            --accent2: #06b6d4;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --text: #e2e8f0;
+            --text2: #94a3b8;
+            --white: #ffffff;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- HERO --- */
+        .hero {
+            position: relative;
+            padding: 80px 24px 60px;
+            text-align: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 600px 400px at 50% 0%, rgba(59,130,246,.15), transparent);
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(59,130,246,.15);
+            border: 1px solid rgba(59,130,246,.3);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--accent);
+            letter-spacing: .5px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--white), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+            position: relative;
+        }
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text2);
+            max-width: 640px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* --- CONTAINER --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* --- SECTION --- */
+        section { padding: 64px 0; }
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .section-sub {
+            color: var(--text2);
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        /* --- ARCHITECTURE DIAGRAM --- */
+        .arch-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px 24px;
+            margin-bottom: 48px;
+            overflow-x: auto;
+        }
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 700px;
+        }
+        .arch-layer {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .arch-label {
+            width: 120px;
+            flex-shrink: 0;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text2);
+            text-align: right;
+        }
+        .arch-boxes {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+        .arch-box {
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            border: 1px solid;
+        }
+        .arch-box.sensor { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.3); color: var(--green); }
+        .arch-box.comm { background: rgba(59,130,246,.1); border-color: rgba(59,130,246,.3); color: var(--accent); }
+        .arch-box.middleware { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.3); color: var(--orange); }
+        .arch-box.data { background: rgba(168,85,247,.1); border-color: rgba(168,85,247,.3); color: #a855f7; }
+        .arch-box.app { background: rgba(6,182,212,.1); border-color: rgba(6,182,212,.3); color: var(--accent2); }
+        .arch-arrow {
+            text-align: center;
+            color: var(--text2);
+            font-size: 18px;
+            padding: 4px 0;
+            min-width: 700px;
+        }
+
+        /* --- CARDS GRID --- */
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: border-color .2s, transform .2s;
+        }
+        .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        .card-icon.blue { background: rgba(59,130,246,.15); }
+        .card-icon.cyan { background: rgba(6,182,212,.15); }
+        .card-icon.green { background: rgba(34,197,94,.15); }
+        .card-icon.orange { background: rgba(245,158,11,.15); }
+        .card-icon.purple { background: rgba(168,85,247,.15); }
+        .card-icon.red { background: rgba(239,68,68,.15); }
+        .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--white); }
+        .card p { color: var(--text2); font-size: .9rem; }
+        .card ul { list-style: none; margin-top: 12px; }
+        .card ul li { padding: 4px 0; font-size: .85rem; color: var(--text2); }
+        .card ul li::before { content: '→ '; color: var(--accent); font-weight: 700; }
+
+        /* --- TECH STACK TABLE --- */
+        .tech-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .tech-table th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: .8rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--text2);
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+        .tech-table td {
+            padding: 14px 20px;
+            font-size: .9rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .tech-table tr:last-child td { border-bottom: none; }
+        .tech-table tr:hover td { background: var(--surface2); }
+        .tech-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: .8rem;
+            font-weight: 600;
+            background: rgba(59,130,246,.12);
+            color: var(--accent);
+        }
+
+        /* --- PHASES --- */
+        .phases { display: flex; flex-direction: column; gap: 16px; }
+        .phase {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+        .phase-num {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            background: rgba(59,130,246,.15);
+            color: var(--accent);
+            border: 2px solid rgba(59,130,246,.3);
+        }
+        .phase h3 { font-size: 1rem; margin-bottom: 4px; color: var(--white); }
+        .phase p { color: var(--text2); font-size: .9rem; }
+
+        /* --- ALTERNATIVES (VPN / Odoo) --- */
+        .alt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        .alt-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+        .alt-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .alt-card.vpn::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+        .alt-card.odoo::before { background: linear-gradient(90deg, #a855f7, #ec4899); }
+        .alt-card.standalone::before { background: linear-gradient(90deg, var(--green), var(--accent2)); }
+        .alt-card h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--white); }
+        .alt-card .subtitle { color: var(--accent); font-size: .85rem; margin-bottom: 16px; font-weight: 600; }
+        .alt-card p { color: var(--text2); font-size: .9rem; margin-bottom: 12px; }
+        .alt-card ul { list-style: none; }
+        .alt-card ul li { padding: 6px 0; font-size: .85rem; color: var(--text2); display: flex; align-items: flex-start; gap: 8px; }
+        .alt-card .pro { color: var(--green); }
+        .alt-card .con { color: var(--red); }
+        .alt-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-top: 16px;
+        }
+        .alt-tag.rec { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+        .alt-tag.opt { background: rgba(245,158,11,.15); color: var(--orange); border: 1px solid rgba(245,158,11,.3); }
+
+        /* --- APP MOCKUP --- */
+        .mockup-section {
+            padding: 64px 0;
+            background: linear-gradient(180deg, var(--bg) 0%, #0f1629 100%);
+        }
+        .mockup-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,.4);
+        }
+        .mockup-topbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+        .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .mockup-dot.r { background: #ef4444; }
+        .mockup-dot.y { background: #f59e0b; }
+        .mockup-dot.g { background: #22c55e; }
+        .mockup-url {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text2);
+            background: var(--bg);
+            padding: 5px 12px;
+            border-radius: 6px;
+            margin-left: 8px;
+        }
+        .mockup-body { display: flex; min-height: 520px; }
+
+        /* Sidebar */
+        .mock-sidebar {
+            width: 220px;
+            background: var(--surface2);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+        .mock-logo {
+            padding: 0 20px 20px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--white);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .mock-logo span { color: var(--accent); }
+        .mock-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            font-size: .85rem;
+            color: var(--text2);
+            cursor: default;
+            transition: background .15s;
+        }
+        .mock-nav-item:hover { background: rgba(255,255,255,.03); }
+        .mock-nav-item.active {
+            color: var(--white);
+            background: rgba(59,130,246,.1);
+            border-right: 2px solid var(--accent);
+        }
+
+        /* Main content */
+        .mock-main { flex: 1; padding: 24px; overflow: hidden; }
+        .mock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .mock-header h2 { font-size: 1.25rem; color: var(--white); }
+        .mock-header-actions { display: flex; gap: 8px; }
+        .mock-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: .8rem;
+            font-weight: 600;
+            border: none;
+            cursor: default;
+        }
+        .mock-btn.primary { background: var(--accent); color: var(--white); }
+        .mock-btn.secondary { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+        /* Zone cards */
+        .mock-zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .mock-zone {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .mock-zone-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .mock-zone-name { font-weight: 600; font-size: .9rem; color: var(--white); }
+        .mock-zone-status {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .mock-zone-status.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+        .mock-zone-status.warn { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+        .mock-zone-status.alarm { background: var(--red); box-shadow: 0 0 8px var(--red); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+        .mock-temp {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+        .mock-temp.ok { color: var(--green); }
+        .mock-temp.warm { color: var(--orange); }
+        .mock-temp.hot { color: var(--red); }
+        .mock-target { font-size: .8rem; color: var(--text2); margin-bottom: 12px; }
+
+        /* Mini chart SVG */
+        .mock-chart {
+            width: 100%;
+            height: 48px;
+        }
+        .mock-chart polyline {
+            fill: none;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .mock-chart .area {
+            stroke: none;
+            opacity: .15;
+        }
+        .mock-zone-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: .75rem; color: var(--text2); }
+
+        /* Bottom chart area */
+        .mock-bottom { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        .mock-chart-big {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .mock-chart-big h4 { font-size: .85rem; color: var(--white); margin-bottom: 12px; }
+        .mock-big-svg { width: 100%; height: 140px; }
+        .mock-alerts {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .mock-alerts h4 { font-size: .85rem; color: var(--white); margin-bottom: 12px; }
+        .mock-alert-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: .8rem;
+        }
+        .mock-alert-item:last-child { border-bottom: none; }
+        .mock-alert-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+        .mock-alert-text { color: var(--text2); }
+        .mock-alert-text strong { color: var(--white); font-weight: 600; }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 40px 24px;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+        footer p { color: var(--text2); font-size: .85rem; }
+        footer a { color: var(--accent); text-decoration: none; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .mock-zones { grid-template-columns: 1fr; }
+            .mock-bottom { grid-template-columns: 1fr; }
+            .mock-sidebar { display: none; }
+            .alt-grid { grid-template-columns: 1fr; }
+            .phase { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+    <div class="hero-badge">IoT &middot; LoRaWAN &middot; Node-RED &middot; ChirpStack</div>
+    <h1>Lersen IoT Platform</h1>
+    <p>Centrální webová aplikace pro monitoring teplot, řízení vytápění a správu LoRaWAN senzorů v průmyslových objektech</p>
+</header>
+
+<!-- ARCHITECTURE -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Architektura systému</h2>
+        <p class="section-sub">Kompletní stack od fyzických senzorů po webové rozhraní</p>
+
+        <div class="arch-diagram">
+            <div class="arch-layers">
+                <div class="arch-layer">
+                    <div class="arch-label">Senzory</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box sensor">LoRaWAN teplotní čidla</div>
+                        <div class="arch-box sensor">Vlhkostní senzory</div>
+                        <div class="arch-box sensor">Dveřní kontakty</div>
+                        <div class="arch-box sensor">Lersen jednotky (ZETA, ALFA...)</div>
+                    </div>
+                </div>
+                <div class="arch-arrow">▼ &nbsp; LoRa 868 MHz / MESH &nbsp; ▼</div>
+                <div class="arch-layer">
+                    <div class="arch-label">Komunikace</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box comm">LoRa Gateway</div>
+                        <div class="arch-box comm">ChirpStack v4</div>
+                        <div class="arch-box comm">Mosquitto MQTT</div>
+                    </div>
+                </div>
+                <div class="arch-arrow">▼ &nbsp; MQTT pub/sub &nbsp; ▼</div>
+                <div class="arch-layer">
+                    <div class="arch-label">Middleware</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box middleware">Node-RED</div>
+                        <div class="arch-box middleware">Payload dekódování</div>
+                        <div class="arch-box middleware">Alarmová logika</div>
+                        <div class="arch-box middleware">E-mail / SMS notifikace</div>
+                    </div>
+                </div>
+                <div class="arch-arrow">▼ &nbsp; REST API + WebSocket &nbsp; ▼</div>
+                <div class="arch-layer">
+                    <div class="arch-label">Data</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box data">PostgreSQL</div>
+                        <div class="arch-box data">TimescaleDB</div>
+                        <div class="arch-box data">Redis cache</div>
+                    </div>
+                </div>
+                <div class="arch-arrow">▼ &nbsp; Server Components + Server Actions &nbsp; ▼</div>
+                <div class="arch-layer">
+                    <div class="arch-label">Aplikace</div>
+                    <div class="arch-boxes">
+                        <div class="arch-box app">Next.js 16 Web App</div>
+                        <div class="arch-box app">Dashboard & Grafy</div>
+                        <div class="arch-box app">Správa zařízení</div>
+                        <div class="arch-box app">Vytápěcí programy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section style="background: var(--surface2);">
+    <div class="container">
+        <h2 class="section-title">Klíčové funkce aplikace</h2>
+        <p class="section-sub">Kompletní řešení pro průmyslový monitoring a řízení vytápění</p>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-icon blue">🌡</div>
+                <h3>Real-time monitoring</h3>
+                <p>Živé zobrazení teplot a vlhkosti ze všech senzorů přes WebSocket.</p>
+                <ul>
+                    <li>Aktualizace každých 10–30 s</li>
+                    <li>Barevná indikace stavu</li>
+                    <li>Mini grafy za posledních 24 h</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon green">📊</div>
+                <h3>Historické grafy</h3>
+                <p>Časové řady s volitelným rozsahem a porovnáním zón.</p>
+                <ul>
+                    <li>1 h, 24 h, 7 d, 30 d, vlastní</li>
+                    <li>Export CSV / PDF</li>
+                    <li>Agregace (průměr, min, max)</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon red">🔔</div>
+                <h3>Alarmy a notifikace</h3>
+                <p>Automatické upozornění při překročení teplotních limitů.</p>
+                <ul>
+                    <li>E-mail + SMS notifikace</li>
+                    <li>Konfigurovatelné prahy per zóna</li>
+                    <li>Eskalace a historie alarmů</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon orange">🏭</div>
+                <h3>Správa zón</h3>
+                <p>Logické seskupení zařízení do zón (haly, sklady, kanceláře).</p>
+                <ul>
+                    <li>Přiřazení senzorů k zónám</li>
+                    <li>Půdorys budovy s pozicemi</li>
+                    <li>Hromadné operace</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon cyan">📅</div>
+                <h3>Vytápěcí programy</h3>
+                <p>Týdenní rozvrhy s cílovou teplotou pro každou zónu.</p>
+                <ul>
+                    <li>Drag & drop editor</li>
+                    <li>Boost režim (dočasná změna)</li>
+                    <li>Hystereze a anti-kondenzace</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon purple">⚙️</div>
+                <h3>Správa zařízení</h3>
+                <p>Přehled všech senzorů, gateway a Lersen jednotek.</p>
+                <ul>
+                    <li>Stav baterie, signál (RSSI)</li>
+                    <li>Firmware, DevEUI, frame counter</li>
+                    <li>Automatická detekce offline</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TECH STACK -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Technologický stack</h2>
+        <p class="section-sub">Osvědčené open-source technologie pro průmyslové IoT</p>
+
+        <table class="tech-table">
+            <thead>
+                <tr>
+                    <th>Vrstva</th>
+                    <th>Technologie</th>
+                    <th>Účel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Frontend</td>
+                    <td><span class="tech-tag">Next.js 16</span> <span class="tech-tag">Tailwind CSS</span> <span class="tech-tag">Recharts</span></td>
+                    <td>Server Components, real-time dashboard, responzivní UI</td>
+                </tr>
+                <tr>
+                    <td>Backend</td>
+                    <td><span class="tech-tag">Next.js Server Actions</span> <span class="tech-tag">Node-RED REST</span></td>
+                    <td>Business logika, device komunikace</td>
+                </tr>
+                <tr>
+                    <td>Real-time</td>
+                    <td><span class="tech-tag">MQTT</span> <span class="tech-tag">WebSocket</span> <span class="tech-tag">Mosquitto</span></td>
+                    <td>Živá data ze senzorů, push notifikace</td>
+                </tr>
+                <tr>
+                    <td>LoRaWAN</td>
+                    <td><span class="tech-tag">ChirpStack v4</span> <span class="tech-tag">Gateway Bridge</span></td>
+                    <td>Device management, codec, join server</td>
+                </tr>
+                <tr>
+                    <td>Middleware</td>
+                    <td><span class="tech-tag">Node-RED</span></td>
+                    <td>Flow processing, payload transformace, alarmová logika</td>
+                </tr>
+                <tr>
+                    <td>Databáze</td>
+                    <td><span class="tech-tag">PostgreSQL</span> <span class="tech-tag">TimescaleDB</span> <span class="tech-tag">Redis</span></td>
+                    <td>Aplikační data, time-series meření, cache</td>
+                </tr>
+                <tr>
+                    <td>Auth</td>
+                    <td><span class="tech-tag">NextAuth v5</span></td>
+                    <td>JWT sessions, role-based access (admin/operátor/viewer)</td>
+                </tr>
+                <tr>
+                    <td>Deploy</td>
+                    <td><span class="tech-tag">Docker Compose</span> <span class="tech-tag">Nginx</span></td>
+                    <td>Self-hosted, reverzní proxy, SSL</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- DEPLOYMENT ALTERNATIVES -->
+<section style="background: var(--surface2);">
+    <div class="container">
+        <h2 class="section-title">Varianty nasazení</h2>
+        <p class="section-sub">Tři přístupy — od standalone aplikace po integraci s Odoo</p>
+
+        <div class="alt-grid">
+            <div class="alt-card standalone">
+                <h3>A) Standalone Web App</h3>
+                <div class="subtitle">Next.js + VPN / veřejný přístup</div>
+                <p>Samostatná webová aplikace na vlastní doméně (např. <strong>iot.lersen.cz</strong>). Přístup přes HTTPS s přihlášením.</p>
+                <ul>
+                    <li><span class="pro">✓</span> Plná kontrola nad UI/UX</li>
+                    <li><span class="pro">✓</span> Nejlepší výkon (real-time WebSocket)</li>
+                    <li><span class="pro">✓</span> Libovolná složitost (grafy, mapy, programy)</li>
+                    <li><span class="pro">✓</span> Mobilně responzivní</li>
+                    <li><span class="con">✗</span> Samostatný login (mimo Odoo)</li>
+                    <li><span class="con">✗</span> Nutný vlastní server / VPS</li>
+                </ul>
+                <div class="alt-tag rec">Doporučeno</div>
+            </div>
+
+            <div class="alt-card vpn">
+                <h3>B) VPN přístup do lokální sítě</h3>
+                <div class="subtitle">WireGuard / Tailscale</div>
+                <p>Aplikace i ChirpStack běží v lokální síti zákazníka. Přístup pouze přes VPN tunel.</p>
+                <ul>
+                    <li><span class="pro">✓</span> Maximální bezpečnost (žádný veřejný přístup)</li>
+                    <li><span class="pro">✓</span> Data nikdy neopouští firemní síť</li>
+                    <li><span class="pro">✓</span> Nižší latence (LAN)</li>
+                    <li><span class="con">✗</span> Nutnost VPN klienta na každém zařízení</li>
+                    <li><span class="con">✗</span> Složitější přístup z mobilu</li>
+                    <li><span class="con">✗</span> Závislost na lokální infrastruktuře</li>
+                </ul>
+                <div class="alt-tag opt">Volitelné — kombinovatelné s A/C</div>
+            </div>
+
+            <div class="alt-card odoo">
+                <h3>C) Integrace do Odoo 19</h3>
+                <div class="subtitle">Embedded iframe / OWL widget + REST API</div>
+                <p>IoT dashboard integrovaný přímo do stávajícího Odoo rozhraní jako modul nebo embedded view.</p>
+                <ul>
+                    <li><span class="pro">✓</span> Jeden login (Odoo uživatelé)</li>
+                    <li><span class="pro">✓</span> Jednotné rozhraní (vše v Odoo)</li>
+                    <li><span class="pro">✓</span> Propojení s evidencí (sklady, výrobky)</li>
+                    <li><span class="con">✗</span> Omezení Odoo UI (OWL framework)</li>
+                    <li><span class="con">✗</span> Real-time WebSocket komplikovanější</li>
+                    <li><span class="con">✗</span> Komplexní grafy — nutný iframe na Next.js</li>
+                </ul>
+                <p style="margin-top: 12px; font-size: .85rem;"><strong>Implementace:</strong> Odoo modul <code>lersen_iot</code> s menu položkou → iframe na Next.js app (sdílený JWT token) nebo OWL komponenta volající Node-RED REST API.</p>
+                <div class="alt-tag opt">Alternativa — lze kombinovat s A</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PHASES -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Fáze realizace</h2>
+        <p class="section-sub">Inkrementální dodávka od infrastruktury po plnohodnotnou platformu</p>
+
+        <div class="phases">
+            <div class="phase">
+                <div class="phase-num">1</div>
+                <div>
+                    <h3>Infrastruktura</h3>
+                    <p>Docker Compose: ChirpStack + Mosquitto + PostgreSQL/TimescaleDB + Node-RED. Připojení reálného gateway a 2–3 testovacích senzorů.</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num">2</div>
+                <div>
+                    <h3>Data pipeline</h3>
+                    <p>Node-RED flows: příjem MQTT uplinků z ChirpStacku, normalizace payloadů, zápis do TimescaleDB. REST API endpointy pro frontend.</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num">3</div>
+                <div>
+                    <h3>Web App MVP</h3>
+                    <p>Next.js dashboard: real-time teploty, zóny, historické grafy (Recharts), správa zařízení. Přihlášení přes NextAuth.</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num">4</div>
+                <div>
+                    <h3>Řízení vytápění</h3>
+                    <p>Týdenní programy, boost režim, downlink příkazy na Lersen jednotky. Hystereze, anti-kondenzace.</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num">5</div>
+                <div>
+                    <h3>Alarmy a notifikace</h3>
+                    <p>Konfigovatelná pravidla (min/max teplota, offline zařízení, slabá baterie). E-mail + volitelně SMS. Historie alarmů.</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num">6</div>
+                <div>
+                    <h3>Odoo integrace (volitelně)</h3>
+                    <p>Modul <code>lersen_iot</code> v Odoo 19: menu položka, embedded iframe nebo OWL widget, sdílená autentizace.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- APP MOCKUP -->
+<section class="mockup-section">
+    <div class="container">
+        <h2 class="section-title">Návrh aplikace — Dashboard</h2>
+        <p class="section-sub">Grafický koncept hlavní obrazovky</p>
+
+        <div class="mockup-wrapper">
+            <div class="mockup-topbar">
+                <div class="mockup-dot r"></div>
+                <div class="mockup-dot y"></div>
+                <div class="mockup-dot g"></div>
+                <div class="mockup-url">🔒 iot.lersen.cz/dashboard</div>
+            </div>
+            <div class="mockup-body">
+                <!-- Sidebar -->
+                <nav class="mock-sidebar">
+                    <div class="mock-logo">Lersen <span>IoT</span></div>
+                    <div class="mock-nav-item active">📊 Dashboard</div>
+                    <div class="mock-nav-item">🏭 Zóny</div>
+                    <div class="mock-nav-item">📡 Zařízení</div>
+                    <div class="mock-nav-item">📅 Programy</div>
+                    <div class="mock-nav-item">🔔 Alarmy</div>
+                    <div class="mock-nav-item">📈 Statistiky</div>
+                    <div class="mock-nav-item">⚙️ Nastavení</div>
+                </nav>
+
+                <!-- Main -->
+                <main class="mock-main">
+                    <div class="mock-header">
+                        <h2>Přehled zón</h2>
+                        <div class="mock-header-actions">
+                            <div class="mock-btn secondary">Export CSV</div>
+                            <div class="mock-btn primary">+ Přidat zónu</div>
+                        </div>
+                    </div>
+
+                    <!-- Zone Cards -->
+                    <div class="mock-zones">
+                        <!-- Zone 1 - OK -->
+                        <div class="mock-zone">
+                            <div class="mock-zone-header">
+                                <div class="mock-zone-name">Hala A — Výroba</div>
+                                <div class="mock-zone-status ok"></div>
+                            </div>
+                            <div class="mock-temp ok">21.4°C</div>
+                            <div class="mock-target">Cíl: 22°C &middot; Vlhkost: 48%</div>
+                            <svg class="mock-chart" viewBox="0 0 200 48">
+                                <defs>
+                                    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" stop-color="#22c55e" stop-opacity=".3"/>
+                                        <stop offset="1" stop-color="#22c55e" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon class="area" fill="url(#g1)" points="0,30 20,28 40,25 60,27 80,24 100,22 120,20 140,23 160,21 180,19 200,20 200,48 0,48"/>
+                                <polyline stroke="#22c55e" points="0,30 20,28 40,25 60,27 80,24 100,22 120,20 140,23 160,21 180,19 200,20"/>
+                            </svg>
+                            <div class="mock-zone-meta">
+                                <span>4 senzory</span>
+                                <span>Vytápí se</span>
+                            </div>
+                        </div>
+
+                        <!-- Zone 2 - Warm -->
+                        <div class="mock-zone">
+                            <div class="mock-zone-header">
+                                <div class="mock-zone-name">Sklad B — Chladírna</div>
+                                <div class="mock-zone-status warn"></div>
+                            </div>
+                            <div class="mock-temp warm">6.8°C</div>
+                            <div class="mock-target">Cíl: 4°C &middot; Vlhkost: 72%</div>
+                            <svg class="mock-chart" viewBox="0 0 200 48">
+                                <defs>
+                                    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" stop-color="#f59e0b" stop-opacity=".3"/>
+                                        <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon class="area" fill="url(#g2)" points="0,35 20,32 40,28 60,24 80,20 100,18 120,15 140,14 160,12 180,11 200,10 200,48 0,48"/>
+                                <polyline stroke="#f59e0b" points="0,35 20,32 40,28 60,24 80,20 100,18 120,15 140,14 160,12 180,11 200,10"/>
+                            </svg>
+                            <div class="mock-zone-meta">
+                                <span>2 senzory</span>
+                                <span>⚠ Nad limitem</span>
+                            </div>
+                        </div>
+
+                        <!-- Zone 3 - Alarm -->
+                        <div class="mock-zone">
+                            <div class="mock-zone-header">
+                                <div class="mock-zone-name">Kancelář C</div>
+                                <div class="mock-zone-status alarm"></div>
+                            </div>
+                            <div class="mock-temp hot">28.1°C</div>
+                            <div class="mock-target">Cíl: 22°C &middot; Vlhkost: 38%</div>
+                            <svg class="mock-chart" viewBox="0 0 200 48">
+                                <defs>
+                                    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0" stop-color="#ef4444" stop-opacity=".3"/>
+                                        <stop offset="1" stop-color="#ef4444" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon class="area" fill="url(#g3)" points="0,38 20,35 40,30 60,25 80,20 100,16 120,14 140,11 160,8 180,6 200,5 200,48 0,48"/>
+                                <polyline stroke="#ef4444" points="0,38 20,35 40,30 60,25 80,20 100,16 120,14 140,11 160,8 180,6 200,5"/>
+                            </svg>
+                            <div class="mock-zone-meta">
+                                <span>3 senzory</span>
+                                <span style="color: var(--red);">🔴 ALARM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Chart + Alerts -->
+                    <div class="mock-bottom">
+                        <div class="mock-chart-big">
+                            <h4>Teploty za posledních 24 hodin</h4>
+                            <svg class="mock-big-svg" viewBox="0 0 500 140">
+                                <!-- Grid lines -->
+                                <line x1="0" y1="35" x2="500" y2="35" stroke="#1e293b" stroke-width="0.5"/>
+                                <line x1="0" y1="70" x2="500" y2="70" stroke="#1e293b" stroke-width="0.5"/>
+                                <line x1="0" y1="105" x2="500" y2="105" stroke="#1e293b" stroke-width="0.5"/>
+                                <!-- Y axis labels -->
+                                <text x="2" y="33" fill="#64748b" font-size="9">30°C</text>
+                                <text x="2" y="68" fill="#64748b" font-size="9">20°C</text>
+                                <text x="2" y="103" fill="#64748b" font-size="9">10°C</text>
+                                <!-- X axis labels -->
+                                <text x="40" y="135" fill="#64748b" font-size="9">00:00</text>
+                                <text x="140" y="135" fill="#64748b" font-size="9">06:00</text>
+                                <text x="250" y="135" fill="#64748b" font-size="9">12:00</text>
+                                <text x="360" y="135" fill="#64748b" font-size="9">18:00</text>
+                                <text x="460" y="135" fill="#64748b" font-size="9">24:00</text>
+                                <!-- Hala A -->
+                                <polyline fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round"
+                                    points="30,72 60,74 90,70 120,68 150,65 180,63 210,60 240,58 270,62 300,65 330,63 360,60 390,58 420,60 450,62 480,60"/>
+                                <!-- Sklad B -->
+                                <polyline fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"
+                                    points="30,100 60,98 90,96 120,95 150,93 180,94 210,96 240,98 270,95 300,92 330,90 360,88 390,86 420,85 450,84 480,82"/>
+                                <!-- Kancelář C -->
+                                <polyline fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"
+                                    points="30,68 60,65 90,60 120,55 150,50 180,48 210,45 240,42 270,40 300,38 330,36 360,34 390,32 420,30 450,28 480,25"/>
+                                <!-- Legend -->
+                                <circle cx="180" cy="15" r="4" fill="#22c55e"/>
+                                <text x="188" y="18" fill="#94a3b8" font-size="9">Hala A</text>
+                                <circle cx="240" cy="15" r="4" fill="#f59e0b"/>
+                                <text x="248" y="18" fill="#94a3b8" font-size="9">Sklad B</text>
+                                <circle cx="310" cy="15" r="4" fill="#ef4444"/>
+                                <text x="318" y="18" fill="#94a3b8" font-size="9">Kancelář C</text>
+                            </svg>
+                        </div>
+
+                        <div class="mock-alerts">
+                            <h4>Aktivní alarmy (3)</h4>
+                            <div class="mock-alert-item">
+                                <div class="mock-alert-dot" style="background: var(--red);"></div>
+                                <div class="mock-alert-text">
+                                    <strong>Kancelář C — překročen limit</strong><br>
+                                    28.1°C > max 25°C · před 12 min
+                                </div>
+                            </div>
+                            <div class="mock-alert-item">
+                                <div class="mock-alert-dot" style="background: var(--orange);"></div>
+                                <div class="mock-alert-text">
+                                    <strong>Sklad B — blízko limitu</strong><br>
+                                    6.8°C > cíl 4°C · před 25 min
+                                </div>
+                            </div>
+                            <div class="mock-alert-item">
+                                <div class="mock-alert-dot" style="background: var(--orange);"></div>
+                                <div class="mock-alert-text">
+                                    <strong>Senzor TH-07 — slabá baterie</strong><br>
+                                    12% zbývá · Hala A
+                                </div>
+                            </div>
+                            <div class="mock-alert-item">
+                                <div class="mock-alert-dot" style="background: var(--text2);"></div>
+                                <div class="mock-alert-text">
+                                    <strong>Senzor TH-12 — offline</strong><br>
+                                    Naposledy viděn: před 2 h
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DATA FLOW -->
+<section>
+    <div class="container">
+        <h2 class="section-title">Tok dat — příklad</h2>
+        <p class="section-sub">Od fyzického senzoru po zobrazení v prohlížeči</p>
+
+        <div class="phases">
+            <div class="phase">
+                <div class="phase-num" style="background: rgba(34,197,94,.15); color: var(--green); border-color: rgba(34,197,94,.3);">1</div>
+                <div>
+                    <h3>Senzor Dragino LHT65 naměří 22.4°C, 58% vlhkost</h3>
+                    <p>Odešle LoRa packet na frekvenci 868 MHz → přijme LoRa Gateway</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num" style="background: rgba(59,130,246,.15); color: var(--accent); border-color: rgba(59,130,246,.3);">2</div>
+                <div>
+                    <h3>ChirpStack přijme a dekóduje</h3>
+                    <p>Gateway Bridge → ChirpStack → codec → MQTT publish: <code>{"temperature": 22.4, "humidity": 58}</code></p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num" style="background: rgba(245,158,11,.15); color: var(--orange); border-color: rgba(245,158,11,.3);">3</div>
+                <div>
+                    <h3>Node-RED zpracuje</h3>
+                    <p>MQTT subscribe → normalizace → INSERT do TimescaleDB → kontrola alarmových pravidel → publish na WebSocket topic</p>
+                </div>
+            </div>
+            <div class="phase">
+                <div class="phase-num" style="background: rgba(6,182,212,.15); color: var(--accent2); border-color: rgba(6,182,212,.3);">4</div>
+                <div>
+                    <h3>Web app zobrazí v reálném čase</h3>
+                    <p>WebSocket → aktualizace dashboardu → nová hodnota na grafu → pokud alarm → toast notifikace + zvuk</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>Lersen IoT Platform — návrh architektury &middot; <a href="https://it-dk.sk">IT-DK.sk</a> &middot; 2026</p>
+</footer>
+
+</body>
+</html>
